@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#080d22" />
+  <title>শুভ নববর্ষ ২০২৭ — বিশেষ শুভেচ্ছা</title>
+  <meta name="description" content="Rakib Mahamud-এর পক্ষ থেকে নতুন বছর ২০২৭-এর বিশেষ বাংলা শুভেচ্ছা, ফানুস, আতশবাজি ও ভালোবাসা ভরা উপহার কার্ড।" />
+  <meta property="og:title" content="শুভ নববর্ষ ২০২৭ — Rakib Mahamud-এর বিশেষ শুভেচ্ছা ✨" />
+  <meta property="og:description" content="লিংকটিতে ক্লিক করে তোমার নাম এখানে দাও আর দেখে নাও Rakib Mahamud-এর সাজানো নতুন বছরের বিশেষ সারপ্রাইজ!" />
+  <meta property="og:type" content="website" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='45%25' r='55%25'%3E%3Cstop offset='0%25' stop-color='%23ffe699'/%3E%3Cstop offset='60%25' stop-color='%23f59e0b'/%3E%3Cstop offset='100%25' stop-color='%239a3412'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%23080d22'/%3E%3Cpath d='M32 8l6.2 15.8L54 30l-15.8 6.2L32 52l-6.2-15.8L10 30l15.8-6.2z' fill='url(%23g)'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Live night sky canvas: stars, fireworks, rising sky lanterns, confetti -->
+  <canvas id="sky-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle atmospheric glow & cultural alpona ring -->
+  <div class="sky-vignette" aria-hidden="true"></div>
+  <div class="horizon-glow" aria-hidden="true"></div>
+  <div class="alpona-layer" aria-hidden="true">
+    <svg id="alpona-bg" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="url(#goldStroke)" stroke-width="0.9" opacity="0.55">
+        <circle cx="200" cy="200" r="186" stroke-dasharray="3 6" />
+        <circle cx="200" cy="200" r="168" />
+        <circle cx="200" cy="200" r="134" stroke-dasharray="6 4" />
+        <circle cx="200" cy="200" r="96" />
+      </g>
+      <g stroke="url(#goldStroke)" stroke-width="0.85" opacity="0.45">
+        <path d="M200 18 C222 68, 222 92, 200 134 C178 92, 178 68, 200 18 Z" />
+        <path d="M200 382 C222 332, 222 308, 200 266 C178 308, 178 332, 200 382 Z" />
+        <path d="M18 200 C68 222, 92 222, 134 200 C92 178, 68 178, 18 200 Z" />
+        <path d="M382 200 C332 222, 308 222, 266 200 C308 178, 332 178, 382 200 Z" />
+        <path d="M71 71 C116 92, 132 108, 153 153 C108 132, 92 116, 71 71 Z" />
+        <path d="M329 71 C308 116, 292 132, 247 153 C268 108, 284 92, 329 71 Z" />
+        <path d="M71 329 C92 284, 108 268, 153 247 C132 292, 116 308, 71 329 Z" />
+        <path d="M329 329 C284 308, 268 292, 247 247 C292 268, 308 284, 329 329 Z" />
+      </g>
+      <g fill="url(#goldStroke)" opacity="0.5">
+        <circle cx="200" cy="14" r="3" />
+        <circle cx="200" cy="386" r="3" />
+        <circle cx="14" cy="200" r="3" />
+        <circle cx="386" cy="200" r="3" />
+        <circle cx="69" cy="69" r="2.5" />
+        <circle cx="331" cy="69" r="2.5" />
+        <circle cx="69" cy="331" r="2.5" />
+        <circle cx="331" cy="331" r="2.5" />
+      </g>
+      <defs>
+        <linearGradient id="goldStroke" x1="0" y1="0" x2="400" y2="400" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#ffe79a" />
+          <stop offset="50%" stop-color="#f59e0b" />
+          <stop offset="100%" stop-color="#fb7185" />
+        </linearGradient>
+      </defs>
+    </svg>
+  </div>
+
+  <!-- SCREEN 1: Personalized Entry Gate -->
+  <main id="entry-screen" class="screen screen--entry is-active" aria-label="নাম দিয়ে প্রবেশ করো">
+    <div class="entry-shell">
+      <div class="entry-badge">
+        <span class="badge-dot" aria-hidden="true"></span>
+        <span id="entry-year-badge">২০২৭ • নববর্ষের আয়োজন</span>
+      </div>
+
+      <!-- Animated decorative sky lantern emblem -->
+      <div class="lantern-emblem" aria-hidden="true">
+        <svg viewBox="0 0 96 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="lanternGlow" cx="50%" cy="48%" r="55%">
+              <stop offset="0%" stop-color="#fff4c4" />
+              <stop offset="52%" stop-color="#ffb638" />
+              <stop offset="100%" stop-color="#d9532f" />
+            </radialGradient>
+            <linearGradient id="lanternRim" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffdfa0" stop-opacity="0.95" />
+              <stop offset="100%" stop-color="#9f2a1d" stop-opacity="0.85" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="48" cy="52" rx="40" ry="44" fill="#ffb638" opacity="0.16" />
+          <path d="M24 26 C24 14, 34 8, 48 8 C62 8, 72 14, 72 26 L66 76 C66 80, 58 84, 48 84 C38 84, 30 80, 30 76 Z" fill="url(#lanternGlow)" stroke="url(#lanternRim)" stroke-width="1.6" />
+          <path d="M48 8 C40 22, 40 62, 48 84" stroke="#fff3c9" stroke-opacity="0.4" stroke-width="1.2" />
+          <path d="M48 8 C56 22, 56 62, 48 84" stroke="#fff3c9" stroke-opacity="0.4" stroke-width="1.2" />
+          <ellipse cx="48" cy="78" rx="14" ry="4" fill="#4f180e" opacity="0.65" />
+          <ellipse cx="48" cy="75" rx="5.5" ry="7.5" fill="#fffbe0" />
+          <path d="M48 86 L48 104" stroke="#fcd34d" stroke-width="1.4" stroke-dasharray="2 3" opacity="0.65" />
+          <circle cx="48" cy="108" r="2.2" fill="#ffe79a" opacity="0.8" />
+        </svg>
+      </div>
+
+      <div class="glass-card entry-card is-shimmer-border">
+        <div id="entry-personalized-badge" class="personalized-pill">
+          <span id="entry-personalized-from">💌 Rakib Mahamud-এর পক্ষ থেকে বিশেষ শুভেচ্ছা</span>
+        </div>
+
+        <h1 id="entry-title" class="entry-title">
+          নতুন বছরের <span class="gold-text">শুভেচ্ছা</span>
+        </h1>
+        <p id="entry-subtitle" class="entry-subtitle">
+          তোমার নাম এখানে দাও—তোমার নাম ধরেই সাজানো হয়েছে Rakib Mahamud-এর এই বিশেষ নববর্ষের আয়োজন।
+        </p>
+
+        <form id="entry-form" novalidate>
+          <div id="entry-form-fields" class="input-group">
+            <label for="name-input" class="input-label">তোমার নাম এখানে দাও</label>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M12 3l2.2 5.4L20 10l-4.4 3.8L17 19.6 12 16.5 7 19.6l1.4-5.8L4 10l5.8-1.6L12 3z" stroke-linejoin="round"/>
+              </svg>
+              <input
+                id="name-input"
+                type="text"
+                inputmode="text"
+                autocomplete="given-name"
+                maxlength="40"
+                placeholder="এখানে তোমার নাম লেখো..."
+                aria-describedby="entry-error"
+              />
+            </div>
+            <p id="entry-error" class="input-error" role="alert" hidden></p>
+          </div>
+
+          <button id="enter-btn" type="submit" class="btn-primary">
+            <span id="enter-btn-text">শুভেচ্ছা গ্রহণ করো</span>
+            <span class="btn-spark" aria-hidden="true">✨</span>
+          </button>
+
+          <button id="switch-name-btn" type="button" class="btn-text-subtle" hidden>
+            অন্য কারও নাম দিয়ে প্রবেশ করতে চাও?
+          </button>
+        </form>
+
+        <p class="entry-hint">আকাশে ট্যাপ করলেই ফুটে উঠবে আতশবাজি</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- SCREEN 2: Personalized Celebration Experience -->
+  <div id="celebration-screen" class="screen screen--celebration" hidden aria-hidden="true">
+    <!-- Minimal sticky mobile top bar -->
+    <header class="topbar">
+      <button id="change-name-btn" type="button" class="icon-pill-btn" aria-label="নাম পরিবর্তন করো">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>অন্য নাম</span>
+      </button>
+
+      <div class="topbar-actions">
+        <button id="firework-burst-btn" type="button" class="icon-btn" aria-label="আতশবাজি ফোটাও" title="আতশবাজি ফোটাও">
+          <span aria-hidden="true">🎆</span>
+        </button>
+        <button id="sound-toggle-btn" type="button" class="icon-btn" aria-pressed="true" aria-label="সাউন্ড চালু বা বন্ধ করো" title="সাউন্ড">
+          <svg id="sound-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+            <path d="M11 5L6 9H3v6h3l5 4V5z" stroke-linejoin="round"/>
+            <path d="M15.5 8.5a5 5 0 010 7" stroke-linecap="round"/>
+            <path d="M18.8 5.5a9.2 9.2 0 010 13" stroke-linecap="round"/>
+          </svg>
+          <svg id="sound-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true" hidden>
+            <path d="M11 5L6 9H3v6h3l5 4V5z" stroke-linejoin="round"/>
+            <path d="M22 9l-6 6M16 9l6 6" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="celebration-container">
+      <!-- Live countdown pill shown only on Dec 31 before midnight -->
+      <section id="countdown-pill" class="countdown-pill reveal-item" hidden aria-live="polite">
+        <span class="countdown-label" id="countdown-label">২০২৭ আসতে আর মাত্র</span>
+        <div class="countdown-digits">
+          <div class="cd-box"><span id="cd-hours">০০</span><small>ঘণ্টা</small></div>
+          <span class="cd-sep">:</span>
+          <div class="cd-box"><span id="cd-mins">০০</span><small>মিনিট</small></div>
+          <span class="cd-sep">:</span>
+          <div class="cd-box"><span id="cd-secs">০০</span><small>সেকেন্ড</small></div>
+        </div>
+      </section>
+
+      <!-- Sender ribbon if ?from= parameter is present -->
+      <div id="sender-banner" class="sender-banner reveal-item" hidden>
+        <span aria-hidden="true">💌</span>
+        <span id="sender-banner-text"></span>
+      </div>
+
+      <!-- Hero Greeting Section -->
+      <section class="hero-section reveal-item">
+        <div class="year-ornament" aria-hidden="true">
+          <span class="orn-line"></span>
+          <span class="orn-star">✦</span>
+          <span class="orn-kicker">HAPPY NEW YEAR</span>
+          <span class="orn-star">✦</span>
+          <span class="orn-line"></span>
+        </div>
+
+        <div id="year-display" class="year-display" aria-label="২০২৭">২০২৭</div>
+
+        <p id="hero-greeting-line" class="hero-greeting-line">
+          প্রিয় <span id="hero-name" class="hero-name">বন্ধু</span>,
+        </p>
+        <h1 id="hero-title" class="hero-title">শুভ নববর্ষ ২০২৭!</h1>
+        <p id="hero-subtitle" class="hero-subtitle">
+          নতুন বছরের প্রতিটি ভোর তোমার জীবনে নিয়ে আসুক অসীম আনন্দ, শান্তি আর স্বপ্নপূরণের সোনালি গল্প।
+        </p>
+      </section>
+
+      <!-- Personalized Wish Carousel Card -->
+      <section class="section-block reveal-item" aria-label="বিশেষ শুভেচ্ছা বার্তা">
+        <div id="wish-tabs" class="mood-tabs" role="tablist" aria-label="শুভেচ্ছার ধরন">
+          <button type="button" class="mood-tab is-active" role="tab" aria-selected="true" data-mood="heartfelt">আন্তরিক</button>
+          <button type="button" class="mood-tab" role="tab" aria-selected="false" data-mood="friends">বন্ধুত্বের</button>
+          <button type="button" class="mood-tab" role="tab" aria-selected="false" data-mood="poetic">কাব্যিক</button>
+          <button type="button" class="mood-tab" role="tab" aria-selected="false" data-mood="blessing">দোয়া</button>
+        </div>
+
+        <article id="wish-card" class="glass-card wish-card is-shimmer-border">
+          <div class="corner-decor corner-tl" aria-hidden="true"></div>
+          <div class="corner-decor corner-tr" aria-hidden="true"></div>
+          <div class="corner-decor corner-bl" aria-hidden="true"></div>
+          <div class="corner-decor corner-br" aria-hidden="true"></div>
+
+          <span id="wish-quote-tag" class="wish-tag">✦ আন্তরিক শুভেচ্ছা</span>
+          <p id="wish-text" class="wish-text"></p>
+          <p id="wish-signature" class="wish-signature"></p>
+
+          <div class="wish-btn-row">
+            <button id="next-wish-btn" type="button" class="btn-secondary-glow">
+              <span>আরেকটি শুভেচ্ছা</span>
+              <span aria-hidden="true">↻</span>
+            </button>
+            <button id="copy-wish-btn" type="button" class="btn-secondary-ghost" aria-label="শুভেচ্ছা বার্তা কপি করো">
+              <span>কপি করো</span>
+              <span aria-hidden="true">📋</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Interactive Floating Reaction Bar -->
+        <div class="reaction-bar glass-card" aria-label="তোমার প্রতিক্রিয়া জানাও">
+          <span class="reaction-label">শুভেচ্ছাটা কেমন লাগলো?</span>
+          <div class="reaction-buttons">
+            <button type="button" class="reaction-btn" data-emoji="❤️" aria-label="ভালোবাসা">❤️</button>
+            <button type="button" class="reaction-btn" data-emoji="🎉" aria-label="উৎসব">🎉</button>
+            <button type="button" class="reaction-btn" data-emoji="✨" aria-label="চমৎকার">✨</button>
+            <button type="button" class="reaction-btn" data-emoji="🥰" aria-label="অসাধারণ">🥰</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive 3 Tap-to-Open Blessing Cards -->
+      <section class="section-block reveal-item" aria-label="নববর্ষের ৩টি উপহার কার্ড">
+        <div class="section-head">
+          <h2 class="section-title">তোমার জন্য ৩টি শুভেচ্ছা উপহার</h2>
+          <p class="section-sub">প্রতিটি কার্ডে ট্যাপ করে খুলে দেখো ভেতরের বার্তা</p>
+        </div>
+
+        <div class="gift-grid">
+          <button type="button" class="gift-card" data-gift="health" aria-pressed="false">
+            <div class="gift-inner">
+              <div class="gift-face gift-front">
+                <span class="gift-icon" aria-hidden="true">🕊️</span>
+                <span class="gift-label">শান্তি ও সুস্থতা</span>
+                <span class="gift-tap">খুলতে ট্যাপ করো</span>
+              </div>
+              <div class="gift-face gift-back">
+                <p id="gift-msg-health" class="gift-msg"></p>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" class="gift-card" data-gift="success" aria-pressed="false">
+            <div class="gift-inner">
+              <div class="gift-face gift-front">
+                <span class="gift-icon" aria-hidden="true">🌟</span>
+                <span class="gift-label">স্বপ্ন ও সাফল্য</span>
+                <span class="gift-tap">খুলতে ট্যাপ করো</span>
+              </div>
+              <div class="gift-face gift-back">
+                <p id="gift-msg-success" class="gift-msg"></p>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" class="gift-card" data-gift="joy" aria-pressed="false">
+            <div class="gift-inner">
+              <div class="gift-face gift-front">
+                <span class="gift-icon" aria-hidden="true">🎉</span>
+                <span class="gift-label">হাসি ও আড্ডা</span>
+                <span class="gift-tap">খুলতে ট্যাপ করো</span>
+              </div>
+              <div class="gift-face gift-back">
+                <p id="gift-msg-joy" class="gift-msg"></p>
+              </div>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Interactive Sky Lantern Wish Launcher -->
+      <section class="section-block reveal-item" aria-label="ইচ্ছের ফানুস ওড়াও">
+        <div class="glass-card lantern-panel">
+          <div class="lantern-panel-head">
+            <div>
+              <h2 class="section-title">আকাশে ফানুস ওড়াও</h2>
+              <p class="section-sub">২০২৭-এর একটা স্বপ্ন লিখে উড়িয়ে দাও রাতের আকাশে</p>
+            </div>
+            <span id="lantern-count-badge" class="count-pill">০টি উড়েছে</span>
+          </div>
+
+          <div class="wish-chips" aria-label="দ্রুত ইচ্ছা বেছে নাও">
+            <button type="button" class="wish-chip" data-wish="সব স্বপ্ন পূরণ হোক">স্বপ্ন পূরণ</button>
+            <button type="button" class="wish-chip" data-wish="পরিবার ভালো ও সুস্থ থাকুক">সুস্থতা</button>
+            <button type="button" class="wish-chip" data-wish="দারুণ সাফল্য আসুক">সাফল্য</button>
+            <button type="button" class="wish-chip" data-wish="অনেক ঘুরে বেড়াই">ভ্রমণ</button>
+          </div>
+
+          <form id="lantern-form" class="lantern-form">
+            <input
+              id="lantern-wish-input"
+              type="text"
+              maxlength="60"
+              placeholder="তোমার মনের ইচ্ছে লেখো..."
+              aria-label="তোমার ২০২৭-এর ইচ্ছা"
+            />
+            <button id="launch-lantern-btn" type="submit" class="btn-amber">
+              <span>ওড়াও</span>
+              <span aria-hidden="true">🏮</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Greeting Card Download & Personalized Link Share -->
+      <section class="section-block reveal-item" aria-label="কার্ড ডাউনলোড ও বন্ধুদের শেয়ার">
+        <div class="glass-card share-panel">
+          <h2 class="section-title">কার্ড সংরক্ষণ ও শেয়ার করো</h2>
+          <p class="section-sub">তোমার নাম লেখা সুন্দর শুভেচ্ছা কার্ড ডাউনলোড করো অথবা অন্য বন্ধুকে তার নাম ধরে পাঠাও।</p>
+
+          <button id="download-card-btn" type="button" class="btn-primary btn-download">
+            <span>শুভেচ্ছা কার্ড ডাউনলোড</span>
+            <span aria-hidden="true">📸</span>
+          </button>
+
+          <div class="divider"><span>অথবা বন্ধুকে তার নাম ধরে পাঠাও</span></div>
+
+          <div class="share-inputs">
+            <div class="mini-field">
+              <label for="share-to-input">বন্ধুর নাম (প্রাপক)</label>
+              <input id="share-to-input" type="text" maxlength="40" placeholder="যেমন: রাহিম" />
+            </div>
+            <div class="mini-field">
+              <label for="share-from-input">তোমার নাম (প্রেরক)</label>
+              <input id="share-from-input" type="text" maxlength="40" placeholder="Rakib Mahamud" />
+            </div>
+          </div>
+
+          <div class="share-preview-box">
+            <span id="share-link-preview" class="share-link-text"></span>
+          </div>
+
+          <div class="share-actions">
+            <button id="copy-link-btn" type="button" class="btn-share btn-share--copy">
+              <span>লিংক কপি</span>
+              <span aria-hidden="true">📋</span>
+            </button>
+            <button id="whatsapp-share-btn" type="button" class="btn-share btn-share--wa">
+              <span>WhatsApp</span>
+              <span aria-hidden="true">💬</span>
+            </button>
+            <button id="native-share-btn" type="button" class="btn-share btn-share--more">
+              <span>শেয়ার</span>
+              <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Finale Celebration Trigger & Footer -->
+      <section class="finale-wrap reveal-item">
+        <button id="finale-btn" type="button" class="btn-finale">
+          <span>আরও একবার আতশবাজির উৎসব চালাও</span>
+          <span aria-hidden="true">🎆</span>
+        </button>
+        <p id="footer-signoff" class="footer-signoff">ভালোবাসা ও আন্তরিক শুভেচ্ছায় — Rakib Mahamud</p>
+        <p class="footer-tip">টিপস: স্ক্রিনের যেকোনো ফাঁকা জায়গায় ট্যাপ করলেই আতশবাজি ফুটবে</p>
+      </section>
+    </div>
+  </div>
+
+  <!-- Greeting Card Preview Modal -->
+  <div id="card-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="card-modal-title">
+    <div class="modal-backdrop" data-close-modal="true"></div>
+    <div class="modal-sheet glass-card">
+      <div class="modal-head">
+        <h3 id="card-modal-title">তোমার শুভেচ্ছা কার্ড</h3>
+        <button id="card-modal-close" type="button" class="modal-close" aria-label="বন্ধ করো">×</button>
+      </div>
+      <div class="modal-img-wrap">
+        <img id="card-preview-img" alt="তোমার নাম লেখা নববর্ষের শুভেচ্ছা কার্ড" />
+      </div>
+      <a id="card-modal-download" class="btn-primary" download="happy-new-year-2027.png" href="#">
+        <span>ইমেজ সেভ করো</span>
+        <span aria-hidden="true">⬇</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Floating Reaction Layer -->
+  <div id="emoji-burst-layer" class="emoji-burst-layer" aria-hidden="true"></div>
+
+  <!-- Floating Toast Feedback -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
