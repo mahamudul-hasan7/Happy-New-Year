@@ -20,6 +20,54 @@
   const DEFAULT_SENDER = "Rakib Mahamud";
   const STORAGE_KEY_NAME = "hny_visitor_name";
   const STORAGE_KEY_LANTERNS = "hny_lantern_count";
+  const STORAGE_KEY_LAST_WISH = "hny_last_wish";
+  const STORAGE_KEY_THEME = "hny_theme";
+  const STORAGE_KEY_RES = "hny_resolutions";
+
+  const THEMES = [
+    {
+      id: "gold",
+      label: "ফানুস গোল্ড",
+      bgStops: ["#05091a", "#0f173a", "#24193b", "#411f30"],
+      accent: "#f6b63b",
+      accentSoft: "#ffe89e",
+      accentEnd: "#ff8b66",
+      fireworks: [
+        ["#fff5d1", "#f6b63b", "#ff8c42"],
+        ["#ffe2ec", "#fb7185", "#f43f5e"],
+        ["#fff3d6", "#fde047", "#f59e0b"],
+        ["#e6fff5", "#6ee7b7", "#34d399"],
+      ],
+    },
+    {
+      id: "rose",
+      label: "রোজ ফেস্ট",
+      bgStops: ["#0d0514", "#210e2d", "#37153a", "#5c1f38"],
+      accent: "#fb7185",
+      accentSoft: "#ffe4ea",
+      accentEnd: "#ffd166",
+      fireworks: [
+        ["#ffe4ea", "#fb7185", "#f43f5e"],
+        ["#fff5d1", "#ffd166", "#f59e0b"],
+        ["#fce7f3", "#f9a8d4", "#e879f9"],
+        ["#fff8ed", "#fda4af", "#fb7185"],
+      ],
+    },
+    {
+      id: "emerald",
+      label: "পান্না রাত",
+      bgStops: ["#030c0e", "#08222a", "#10323a", "#19433d"],
+      accent: "#34d399",
+      accentSoft: "#d1fae5",
+      accentEnd: "#fde047",
+      fireworks: [
+        ["#e6fff5", "#6ee7b7", "#10b981"],
+        ["#fff5d1", "#fde047", "#f59e0b"],
+        ["#cffafe", "#67e8f9", "#34d399"],
+        ["#fef9c3", "#a7f3d0", "#34d399"],
+      ],
+    },
+  ];
 
   const MOOD_LABELS = {
     heartfelt: "✦ আন্তরিক শুভেচ্ছা",
@@ -89,6 +137,7 @@
 
   const celebrationScreen = document.getElementById("celebration-screen");
   const changeNameBtn = document.getElementById("change-name-btn");
+  const themeToggleBtn = document.getElementById("theme-toggle-btn");
   const fireworkBurstBtn = document.getElementById("firework-burst-btn");
   const soundToggleBtn = document.getElementById("sound-toggle-btn");
   const soundIconOn = document.getElementById("sound-icon-on");
@@ -99,6 +148,8 @@
   const cdHours = document.getElementById("cd-hours");
   const cdMins = document.getElementById("cd-mins");
   const cdSecs = document.getElementById("cd-secs");
+  const newYearLivePill = document.getElementById("newyear-live-pill");
+  const liveYearText = document.getElementById("live-year-text");
 
   const senderBanner = document.getElementById("sender-banner");
   const senderBannerText = document.getElementById("sender-banner-text");
@@ -124,7 +175,11 @@
   const lanternForm = document.getElementById("lantern-form");
   const lanternWishInput = document.getElementById("lantern-wish-input");
   const lanternCountBadge = document.getElementById("lantern-count-badge");
+  const lastWishNote = document.getElementById("last-wish-note");
   const wishChips = Array.from(document.querySelectorAll(".wish-chip"));
+
+  const resChips = Array.from(document.querySelectorAll(".res-chip"));
+  const resCountBadge = document.getElementById("res-count-badge");
 
   const downloadCardBtn = document.getElementById("download-card-btn");
   const shareToInput = document.getElementById("share-to-input");
@@ -140,7 +195,9 @@
   const cardModal = document.getElementById("card-modal");
   const cardPreviewImg = document.getElementById("card-preview-img");
   const cardModalDownload = document.getElementById("card-modal-download");
+  const cardModalShare = document.getElementById("card-modal-share");
   const cardModalClose = document.getElementById("card-modal-close");
+  const ratioTabs = Array.from(document.querySelectorAll(".ratio-tab"));
 
   const toastEl = document.getElementById("toast");
 
@@ -158,11 +215,44 @@
   let activeMood = "heartfelt";
   let wishIndex = 0;
   let lanternCount = Number(safeStorageGet(STORAGE_KEY_LANTERNS) || 0) || 0;
+  let lastWishText = sanitizeWish(safeStorageGet(STORAGE_KEY_LAST_WISH));
+  let selectedResolutions = loadSavedResolutions();
+  let currentThemeIndex = Math.max(0, THEMES.findIndex((t) => t.id === safeStorageGet(STORAGE_KEY_THEME)));
+  let cardRatio = "post";
+  let lastCardDataUrl = "";
   let soundEnabled = true;
   let enteredCelebration = false;
   let midnightTriggered = Date.now() >= MIDNIGHT_MS;
   let lastUrgentSec = null;
   let toastTimer = null;
+
+  function loadSavedResolutions() {
+    try {
+      const parsed = JSON.parse(safeStorageGet(STORAGE_KEY_RES) || "[]");
+      return Array.isArray(parsed) ? parsed.slice(0, 3).map((x) => sanitizeWish(x)).filter(Boolean) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function getActiveTheme() {
+    return THEMES[currentThemeIndex] || THEMES[0];
+  }
+
+  function applyTheme(index, notify = false) {
+    currentThemeIndex = ((index % THEMES.length) + THEMES.length) % THEMES.length;
+    const t = getActiveTheme();
+    document.documentElement.setAttribute("data-theme", t.id);
+    safeStorageSet(STORAGE_KEY_THEME, t.id);
+    FIREWORK_PALETTES = t.fireworks;
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeColorMeta) themeColorMeta.setAttribute("content", t.bgStops[1]);
+    if (notify) {
+      showToast(`থিম: ${t.label} ✨`);
+      explodeFirework(width * 0.5, height * 0.24, t.fireworks[0], true);
+      playChime(783.99, 0.032, 0.6);
+    }
+  }
 
   function safeStorageGet(k) {
     try { return localStorage.getItem(k); } catch { return null; }
@@ -350,6 +440,7 @@
 
   function startAmbientMelody() {
     if (melodyTimer || !soundEnabled) return;
+    soundToggleBtn.classList.add("is-playing");
     melodyTimer = setInterval(() => {
       if (!soundEnabled || document.hidden || !enteredCelebration) return;
       const note = MELODY_NOTES[melodyStep % MELODY_NOTES.length];
@@ -361,7 +452,13 @@
   function stopAmbientMelody() {
     clearInterval(melodyTimer);
     melodyTimer = null;
+    soundToggleBtn.classList.remove("is-playing");
   }
+
+  themeToggleBtn.addEventListener("click", () => {
+    applyTheme(currentThemeIndex + 1, true);
+    vibrate(15);
+  });
 
   soundToggleBtn.addEventListener("click", () => {
     soundEnabled = !soundEnabled;
@@ -390,18 +487,14 @@
   const stars = [];
   const bokeh = [];
   const shootingStars = [];
+  const shockwaves = [];
   const rockets = [];
   const particles = [];
   const confetti = [];
   const lanterns = [];
 
-  const FIREWORK_PALETTES = [
-    ["#fff5d1", "#f6b63b", "#ff8c42"],
-    ["#ffe2ec", "#fb7185", "#f43f5e"],
-    ["#e6fff5", "#6ee7b7", "#34d399"],
-    ["#fff3d6", "#fde047", "#f59e0b"],
-    ["#fce7f3", "#f9a8d4", "#ffd166"],
-  ];
+  let FIREWORK_PALETTES = THEMES[0].fireworks;
+  applyTheme(currentThemeIndex, false);
 
   function resizeCanvas() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -509,24 +602,38 @@
 
   function explodeFirework(x, y, palette, quiet = false) {
     const colors = palette || FIREWORK_PALETTES[Math.floor(Math.random() * FIREWORK_PALETTES.length)];
-    const count = prefersReducedMotion ? 18 : Math.min(68, width < 520 ? 44 : 62);
-    const hasRing = Math.random() > 0.55;
+    const count = prefersReducedMotion ? 18 : Math.min(72, width < 520 ? 48 : 66);
+    const styleRoll = Math.random();
+    const hasRing = styleRoll > 0.62;
+    const isWillow = styleRoll < 0.28;
 
     for (let i = 0; i < count; i++) {
       const angle = hasRing ? (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.08 : Math.random() * Math.PI * 2;
-      const speed = hasRing ? 2.6 + Math.random() * 1.4 : 1.1 + Math.random() * 4.4;
-      const color = colors[i % colors.length];
+      const speed = hasRing ? 2.6 + Math.random() * 1.4 : isWillow ? 1.5 + Math.random() * 3.1 : 1.1 + Math.random() * 4.4;
+      const color = isWillow ? colors[0] : colors[i % colors.length];
       particles.push({
         x,
         y,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
         alpha: 1,
-        decay: 0.012 + Math.random() * 0.014,
-        size: 1.7 + Math.random() * 2.1,
+        decay: isWillow ? 0.009 + Math.random() * 0.008 : 0.012 + Math.random() * 0.014,
+        size: isWillow ? 2.0 + Math.random() * 1.6 : 1.7 + Math.random() * 2.1,
         color,
-        gravity: 0.045,
-        flicker: Math.random() > 0.55,
+        gravity: isWillow ? 0.068 : 0.045,
+        flicker: isWillow || Math.random() > 0.55,
+      });
+    }
+
+    // Expanding luminous shockwave ring on major bursts
+    if (!prefersReducedMotion) {
+      shockwaves.push({
+        x,
+        y,
+        r: 6,
+        maxR: width < 520 ? 78 : 108,
+        alpha: 0.42,
+        color: colors[0],
       });
     }
 
@@ -746,7 +853,21 @@
       }
     }
 
-    // 4. Firework sparks
+    // 4. Expanding shockwave rings
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+      const sw = shockwaves[i];
+      sw.r += (sw.maxR - sw.r) * 0.14 + 1.4;
+      sw.alpha -= 0.02;
+      ctx.globalAlpha = Math.max(0, sw.alpha);
+      ctx.strokeStyle = sw.color;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+      ctx.stroke();
+      if (sw.alpha <= 0 || sw.r >= sw.maxR) shockwaves.splice(i, 1);
+    }
+
+    // 4.5 Firework sparks
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       if (p.flash) {
@@ -945,8 +1066,17 @@
       card.setAttribute("aria-pressed", "false");
     });
 
-    // Sky lantern counter
+    // Sky lantern counter & last remembered wish
     lanternCountBadge.textContent = `${toBn(lanternCount)}টি উড়েছে`;
+    if (lastWishText) {
+      lastWishNote.textContent = `সর্বশেষ ওড়ানো ফানুস: “${lastWishText}”`;
+      lastWishNote.hidden = false;
+    } else {
+      lastWishNote.hidden = true;
+    }
+
+    // Sync resolution chip states
+    syncResolutionChips();
 
     // Pre-fill sender name in share form with current sender (Rakib Mahamud by default)
     if (!shareFromInput.value) {
@@ -1086,8 +1216,12 @@
     e.preventDefault();
     const wish = sanitizeWish(lanternWishInput.value) || "সব স্বপ্ন পূরণ হোক";
     lanternCount += 1;
+    lastWishText = wish;
     safeStorageSet(STORAGE_KEY_LANTERNS, lanternCount);
+    safeStorageSet(STORAGE_KEY_LAST_WISH, wish);
     lanternCountBadge.textContent = `${toBn(lanternCount)}টি উড়েছে`;
+    lastWishNote.textContent = `সর্বশেষ ওড়ানো ফানুস: “${wish}”`;
+    lastWishNote.hidden = false;
 
     spawnWishLantern(wish, visitorName);
     lanternWishInput.value = "";
@@ -1097,11 +1231,56 @@
     showToast(`তোমার ফানুস আকাশে উড়েছে, ${visitorName}! 🏮`);
   });
 
-  // Countdown (visible only on Dec 31 before midnight)
+  // 2027 Mini Resolution Picker
+  function syncResolutionChips() {
+    resCountBadge.textContent = `${toBn(selectedResolutions.length)}/${toBn(3)}`;
+    resChips.forEach((chip) => {
+      const active = selectedResolutions.includes(chip.dataset.res);
+      chip.classList.toggle("is-selected", active);
+      chip.setAttribute("aria-pressed", String(active));
+    });
+  }
+
+  resChips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const val = chip.dataset.res;
+      if (!val) return;
+      const idx = selectedResolutions.indexOf(val);
+      if (idx >= 0) {
+        selectedResolutions.splice(idx, 1);
+      } else {
+        if (selectedResolutions.length >= 3) {
+          showToast("সর্বোচ্চ ৩টি সংকল্প বেছে নিতে পারবে! ✨");
+          vibrate(30);
+          return;
+        }
+        selectedResolutions.push(val);
+        playChime(783.99, 0.035, 0.65);
+      }
+      safeStorageSet(STORAGE_KEY_RES, JSON.stringify(selectedResolutions));
+      syncResolutionChips();
+      vibrate(15);
+    });
+  });
+
+  // Countdown (Dec 31 before midnight) OR Live Celebration Pill (on/after Jan 1)
   function updateCountdown() {
     const remaining = MIDNIGHT_MS - Date.now();
     if (remaining <= 0) {
       countdownPill.hidden = true;
+      countdownPill.classList.remove("is-urgent");
+      const elapsedSec = Math.max(0, Math.floor((Date.now() - MIDNIGHT_MS) / 1000));
+      const days = Math.floor(elapsedSec / 86400);
+      const hrs = Math.floor((elapsedSec % 86400) / 3600);
+      const mins = Math.floor((elapsedSec % 3600) / 60);
+      const secs = elapsedSec % 60;
+      newYearLivePill.hidden = false;
+      if (days === 0) {
+        liveYearText.textContent = `${TARGET_YEAR_BN}-এর প্রথম দিন • ${toBn(pad2(hrs))}:${toBn(pad2(mins))}:${toBn(pad2(secs))} চলছে 🎉`;
+      } else {
+        liveYearText.textContent = `স্বাগতম ${TARGET_YEAR_BN} • দিন ${toBn(days + 1)} চলছে ✨`;
+      }
+
       if (!midnightTriggered) {
         midnightTriggered = true;
         spawnConfettiBurst(130);
@@ -1112,6 +1291,7 @@
       return;
     }
 
+    newYearLivePill.hidden = true;
     // Only show countdown within 24 hours of midnight so it's ultra relevant
     if (remaining <= 24 * 60 * 60 * 1000) {
       countdownPill.hidden = false;
@@ -1303,41 +1483,44 @@
     c.restore();
   }
 
-  async function generateGreetingCardDataUrl() {
+  async function generateGreetingCardDataUrl(ratio = cardRatio) {
     if (document.fonts && document.fonts.ready) {
       await document.fonts.ready;
     }
 
+    const t = getActiveTheme();
+    const isStory = ratio === "story";
     const W = 1080;
-    const H = 1350;
+    const H = isStory ? 1920 : 1350;
+    const yOff = isStory ? 210 : 0;
     const off = document.createElement("canvas");
     off.width = W;
     off.height = H;
     const c = off.getContext("2d");
 
-    // Rich midnight gradient
+    // Rich themed midnight gradient
     const bg = c.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, "#05091a");
-    bg.addColorStop(0.5, "#0f173a");
-    bg.addColorStop(0.84, "#24193b");
-    bg.addColorStop(1, "#411f30");
+    bg.addColorStop(0, t.bgStops[0]);
+    bg.addColorStop(0.5, t.bgStops[1]);
+    bg.addColorStop(0.84, t.bgStops[2]);
+    bg.addColorStop(1, t.bgStops[3]);
     c.fillStyle = bg;
     c.fillRect(0, 0, W, H);
 
     // Subtle stars
-    for (let i = 0; i < 140; i++) {
+    for (let i = 0; i < (isStory ? 190 : 140); i++) {
       c.globalAlpha = 0.2 + Math.random() * 0.65;
-      c.fillStyle = i % 3 === 0 ? "#ffe79a" : "#ffffff";
+      c.fillStyle = i % 3 === 0 ? t.accentSoft : "#ffffff";
       c.beginPath();
-      c.arc(Math.random() * W, Math.random() * H * 0.78, Math.random() * 2.4 + 0.6, 0, Math.PI * 2);
+      c.arc(Math.random() * W, Math.random() * H * 0.82, Math.random() * 2.4 + 0.6, 0, Math.PI * 2);
       c.fill();
     }
     c.globalAlpha = 1;
 
     // Subtle golden alpona halo behind hero year
     c.save();
-    c.translate(W / 2, 345);
-    c.strokeStyle = "rgba(255, 224, 148, 0.16)";
+    c.translate(W / 2, 345 + yOff);
+    c.strokeStyle = "rgba(255, 224, 148, 0.17)";
     c.lineWidth = 2;
     c.setLineDash([8, 12]);
     c.beginPath();
@@ -1350,13 +1533,13 @@
     c.stroke();
     c.restore();
 
-    // Soft golden bokeh circles
-    for (let i = 0; i < 14; i++) {
+    // Soft bokeh circles
+    for (let i = 0; i < 16; i++) {
       const bx = 90 + Math.random() * (W - 180);
       const by = 110 + Math.random() * (H - 220);
       const br = 24 + Math.random() * 48;
       const bgOrb = c.createRadialGradient(bx, by, 0, bx, by, br);
-      bgOrb.addColorStop(0, "rgba(255, 208, 108, 0.09)");
+      bgOrb.addColorStop(0, "rgba(255, 208, 108, 0.085)");
       bgOrb.addColorStop(1, "rgba(255, 208, 108, 0)");
       c.fillStyle = bgOrb;
       c.beginPath();
@@ -1364,15 +1547,45 @@
       c.fill();
     }
 
-    // Fireworks & lanterns (kept cleanly around the central card area)
-    drawCardFirework(c, 190, 230, 125, "#ffd166");
-    drawCardFirework(c, 900, 250, 140, "#fb7185");
-    drawCardFirework(c, 940, 1205, 68, "#6ee7b7");
-    drawCardLantern(c, 145, 480, 0.85);
-    drawCardLantern(c, 935, 465, 1.0);
-    drawCardLantern(c, 150, 1185, 0.68);
+    // Subtle bottom skyline silhouette inside the card
+    c.save();
+    c.fillStyle = "rgba(4, 7, 20, 0.55)";
+    const baseLine = H - 50;
+    c.beginPath();
+    c.moveTo(48, baseLine);
+    c.lineTo(48, baseLine - 48);
+    c.lineTo(130, baseLine - 48);
+    c.lineTo(130, baseLine - 82);
+    c.lineTo(165, baseLine - 108);
+    c.lineTo(200, baseLine - 82);
+    c.lineTo(200, baseLine - 56);
+    c.lineTo(340, baseLine - 56);
+    c.lineTo(340, baseLine - 94);
+    c.lineTo(420, baseLine - 94);
+    c.lineTo(420, baseLine - 50);
+    c.lineTo(660, baseLine - 50);
+    c.lineTo(660, baseLine - 86);
+    c.lineTo(760, baseLine - 86);
+    c.lineTo(760, baseLine - 58);
+    c.lineTo(890, baseLine - 58);
+    c.lineTo(890, baseLine - 98);
+    c.lineTo(950, baseLine - 98);
+    c.lineTo(950, baseLine - 52);
+    c.lineTo(W - 48, baseLine - 52);
+    c.lineTo(W - 48, baseLine);
+    c.closePath();
+    c.fill();
+    c.restore();
 
-    // Double golden ornate border
+    // Fireworks & lanterns (cleanly around the central card area)
+    drawCardFirework(c, 190, 225 + (isStory ? 90 : 0), 125, t.fireworks[0][1]);
+    drawCardFirework(c, 900, 245 + (isStory ? 110 : 0), 140, t.fireworks[1][1]);
+    drawCardFirework(c, 935, H - 150, 68, t.fireworks[3] ? t.fireworks[3][1] : "#6ee7b7");
+    drawCardLantern(c, 145, 480 + yOff, 0.85);
+    drawCardLantern(c, 935, 465 + yOff, 1.0);
+    drawCardLantern(c, 150, H - 170, 0.68);
+
+    // Double ornate border
     c.strokeStyle = "rgba(255, 224, 148, 0.45)";
     c.lineWidth = 3;
     roundRectPath(c, 48, 48, W - 96, H - 96, 36);
@@ -1384,63 +1597,87 @@
 
     // Kicker
     c.textAlign = "center";
-    c.fillStyle = "#ffe494";
+    c.fillStyle = t.accentSoft;
     c.font = '600 32px "Cormorant Garamond", Georgia, serif';
-    c.fillText("✦   HAPPY NEW YEAR   ✦", W / 2, 185);
+    c.fillText("✦   HAPPY NEW YEAR   ✦", W / 2, 185 + yOff);
 
     // Hero year
-    const yearGrad = c.createLinearGradient(260, 220, 820, 420);
-    yearGrad.addColorStop(0, "#ffe89e");
-    yearGrad.addColorStop(0.5, "#f6b63b");
-    yearGrad.addColorStop(1, "#ff8b66");
+    const yearGrad = c.createLinearGradient(260, 220 + yOff, 820, 420 + yOff);
+    yearGrad.addColorStop(0, t.accentSoft);
+    yearGrad.addColorStop(0.5, t.accent);
+    yearGrad.addColorStop(1, t.accentEnd);
     c.fillStyle = yearGrad;
     c.font = '400 220px "Tiro Bangla", "Hind Siliguri", serif';
-    c.fillText(TARGET_YEAR_BN, W / 2, 415);
+    c.fillText(TARGET_YEAR_BN, W / 2, 415 + yOff);
 
     // Personalized greeting
     const name = visitorName || "বন্ধু";
     c.fillStyle = "#dfd0b8";
     c.font = '500 44px "Hind Siliguri", sans-serif';
-    c.fillText(`প্রিয় ${name},`, W / 2, 535);
+    c.fillText(`প্রিয় ${name},`, W / 2, 535 + yOff);
 
     c.fillStyle = "#fff8ed";
     c.font = '400 72px "Tiro Bangla", "Hind Siliguri", serif';
-    c.fillText(`শুভ নববর্ষ ${TARGET_YEAR_BN}!`, W / 2, 632);
+    c.fillText(`শুভ নববর্ষ ${TARGET_YEAR_BN}!`, W / 2, 632 + yOff);
 
-    // Translucent wish box (opaque enough to sit crisply above sky decorations)
+    // Translucent wish box
+    const boxY = 695 + yOff;
+    const boxH = selectedResolutions.length ? 330 : 370;
     c.fillStyle = "rgba(11, 17, 40, 0.82)";
     c.strokeStyle = "rgba(255, 224, 148, 0.42)";
     c.lineWidth = 2;
-    roundRectPath(c, 118, 695, W - 236, 370, 28);
+    roundRectPath(c, 118, boxY, W - 236, boxH, 28);
     c.fill();
     c.stroke();
 
     // Active wish message
     const wishRaw = WISH_BANK[activeMood][wishIndex % WISH_BANK[activeMood].length](name);
     c.fillStyle = "#fff5e4";
-    c.font = '400 38px "Tiro Bangla", "Hind Siliguri", serif';
-    const lines = wrapCanvasText(c, wishRaw, W - 330);
-    const lineHeight = 58;
+    c.font = `400 ${selectedResolutions.length ? 35 : 38}px "Tiro Bangla", "Hind Siliguri", serif`;
+    const lines = wrapCanvasText(c, wishRaw, W - 320);
+    const lineHeight = selectedResolutions.length ? 52 : 58;
     const totalH = lines.length * lineHeight;
-    let textY = 695 + (370 - totalH) / 2 + 38;
+    let textY = boxY + (boxH - totalH) / 2 + (selectedResolutions.length ? 34 : 38);
     for (const line of lines) {
       c.fillText(line, W / 2, textY);
       textY += lineHeight;
     }
 
+    // Optional selected 2027 resolutions pill row (clamped cleanly inside border)
+    if (selectedResolutions.length) {
+      const resY = boxY + boxH + 62;
+      c.fillStyle = t.accentSoft;
+      c.font = '600 24px "Hind Siliguri", sans-serif';
+      c.fillText(`✦ ${TARGET_YEAR_BN}-এর সংকল্প: ${selectedResolutions.join(" • ")}`, W / 2, resY, W - 170);
+    }
+
     // Footer signature
+    const signY = H - (isStory ? 260 : 175);
     const signText = senderName
       ? `ভালোবাসা ও শুভেচ্ছায় — ${senderName}`
       : `ভালোবাসা ও আন্তরিক শুভেচ্ছায়`;
-    c.fillStyle = "#ffe494";
+    c.fillStyle = t.accentSoft;
     c.font = '600 34px "Hind Siliguri", sans-serif';
-    c.fillText(signText, W / 2, 1175);
+    c.fillText(signText, W / 2, signY);
 
     c.fillStyle = "rgba(223, 208, 184, 0.72)";
     c.font = '400 24px "Hind Siliguri", sans-serif';
-    c.fillText(`নতুন বছর ${TARGET_YEAR_BN} • সুখ, শান্তি ও স্বপ্নপূরণের বছর`, W / 2, 1230);
+    c.fillText(`নতুন বছর ${TARGET_YEAR_BN} • সুখ, শান্তি ও স্বপ্নপূরণের বছর`, W / 2, signY + 54);
 
     return off.toDataURL("image/png");
+  }
+
+  async function refreshModalCard(ratio = cardRatio) {
+    cardRatio = ratio;
+    ratioTabs.forEach((t) => {
+      const active = t.dataset.ratio === ratio;
+      t.classList.toggle("is-active", active);
+      t.setAttribute("aria-selected", String(active));
+    });
+    lastCardDataUrl = await generateGreetingCardDataUrl(ratio);
+    cardPreviewImg.src = lastCardDataUrl;
+    cardModalDownload.href = lastCardDataUrl;
+    cardModalDownload.setAttribute("download", `shubho-noboborsho-${TARGET_YEAR}-${ratio}.png`);
   }
 
   downloadCardBtn.addEventListener("click", async () => {
@@ -1448,11 +1685,7 @@
     const oldText = downloadCardBtn.firstElementChild.textContent;
     downloadCardBtn.firstElementChild.textContent = "কার্ড তৈরি হচ্ছে...";
     try {
-      const dataUrl = await generateGreetingCardDataUrl();
-      cardPreviewImg.src = dataUrl;
-      cardModalDownload.href = dataUrl;
-      const safeFileName = `shubho-noboborsho-${TARGET_YEAR}.png`;
-      cardModalDownload.setAttribute("download", safeFileName);
+      await refreshModalCard(cardRatio);
       cardModal.hidden = false;
       document.body.classList.add("modal-open");
       playChime(659.25, 0.04, 0.9);
@@ -1462,6 +1695,37 @@
       downloadCardBtn.disabled = false;
       downloadCardBtn.firstElementChild.textContent = oldText;
     }
+  });
+
+  ratioTabs.forEach((tab) => {
+    tab.addEventListener("click", async () => {
+      if (tab.dataset.ratio === cardRatio) return;
+      try {
+        await refreshModalCard(tab.dataset.ratio);
+        playChime(783.99, 0.028, 0.5);
+      } catch {}
+    });
+  });
+
+  cardModalShare.addEventListener("click", async () => {
+    if (!lastCardDataUrl) return;
+    try {
+      const res = await fetch(lastCardDataUrl);
+      const blob = await res.blob();
+      const file = new File([blob], `shubho-noboborsho-${TARGET_YEAR}-${cardRatio}.png`, { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: `শুভ নববর্ষ ${TARGET_YEAR_BN}`,
+          text: `${senderName}-এর পক্ষ থেকে নতুন বছর ${TARGET_YEAR_BN}-এর শুভেচ্ছা!`,
+        });
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+    cardModalDownload.click();
+    showToast("ইমেজটি সেভ করা হচ্ছে—এখন যেকোনো জায়গায় শেয়ার করো! 📸");
   });
 
   function closeCardModal() {

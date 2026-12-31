@@ -41,6 +41,37 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* Alternate Festive Themes */
+html[data-theme="rose"] {
+  --bg-top: #0b0411;
+  --bg-mid: #1d0c28;
+  --bg-low: #301334;
+  --bg-horizon: #571f37;
+  --gold-100: #fff1f5;
+  --gold-200: #fecdd3;
+  --gold-400: #fb7185;
+  --gold-500: #e11d48;
+  --glass-bg: rgba(34, 13, 38, 0.66);
+  --glass-bg-strong: rgba(29, 11, 34, 0.88);
+  --glass-border: rgba(254, 205, 211, 0.24);
+  --glass-border-strong: rgba(254, 205, 211, 0.44);
+}
+
+html[data-theme="emerald"] {
+  --bg-top: #020b0d;
+  --bg-mid: #071e26;
+  --bg-low: #0e2d34;
+  --bg-horizon: #183d39;
+  --gold-100: #fef9e7;
+  --gold-200: #a7f3d0;
+  --gold-400: #34d399;
+  --gold-500: #10b981;
+  --glass-bg: rgba(7, 29, 34, 0.66);
+  --glass-bg-strong: rgba(6, 25, 30, 0.88);
+  --glass-border: rgba(167, 243, 208, 0.24);
+  --glass-border-strong: rgba(167, 243, 208, 0.44);
+}
+
 *,
 *::before,
 *::after {
@@ -101,6 +132,36 @@ body.modal-open {
   pointer-events: none;
   background: radial-gradient(ellipse at 50% 100%, rgba(245, 158, 11, 0.24) 0%, rgba(244, 63, 94, 0.14) 38%, transparent 72%);
   filter: blur(18px);
+}
+
+.skyline-layer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(84px, 14vh, 138px);
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.skyline-layer svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.skyline-lights rect {
+  animation: windowBlink 4.2s ease-in-out infinite;
+}
+
+.skyline-lights rect:nth-child(even) {
+  animation-delay: 1.8s;
+}
+
+@keyframes windowBlink {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.9; }
 }
 
 .alpona-layer {
@@ -519,6 +580,25 @@ body.modal-open {
   opacity: 0.65;
 }
 
+.icon-btn.is-playing {
+  box-shadow: 0 0 0 0 rgba(246, 182, 59, 0.45);
+  animation: soundGlow 2.4s ease-in-out infinite;
+}
+
+@keyframes soundGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(246, 182, 59, 0.3); }
+  50% { box-shadow: 0 0 0 6px rgba(246, 182, 59, 0); }
+}
+
+.theme-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: conic-gradient(#ffd166 0deg 140deg, #fb7185 140deg 260deg, #34d399 260deg 360deg);
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 0 10px rgba(255, 224, 148, 0.35);
+}
+
 .celebration-container {
   width: 100%;
   max-width: 470px;
@@ -546,7 +626,9 @@ body.modal-open {
 .screen--celebration.is-visible .reveal-item:nth-child(5) { animation-delay: 0.38s; }
 .screen--celebration.is-visible .reveal-item:nth-child(6) { animation-delay: 0.48s; }
 .screen--celebration.is-visible .reveal-item:nth-child(7) { animation-delay: 0.56s; }
-.screen--celebration.is-visible .reveal-item:nth-child(8) { animation-delay: 0.64s; }
+.screen--celebration.is-visible .reveal-item:nth-child(8) { animation-delay: 0.62s; }
+.screen--celebration.is-visible .reveal-item:nth-child(9) { animation-delay: 0.68s; }
+.screen--celebration.is-visible .reveal-item:nth-child(10) { animation-delay: 0.74s; }
 
 @keyframes riseIn {
   to {
@@ -620,6 +702,34 @@ body.modal-open {
   font-weight: 700;
   color: var(--gold-400);
   animation: pulseDot 1s steps(1) infinite;
+}
+
+/* Live New Year's Day celebration pill */
+.live-year-pill {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 224, 148, 0.38);
+  background: rgba(14, 22, 48, 0.72);
+  backdrop-filter: blur(12px);
+  color: var(--gold-100);
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--gold-400);
+  box-shadow: 0 0 10px var(--gold-400);
+  animation: pulseDot 1.6s ease-in-out infinite;
 }
 
 /* Sender Banner */
@@ -1171,6 +1281,59 @@ body.modal-open {
   transform: scale(0.95);
 }
 
+.last-wish-note {
+  margin: 12px 2px 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(255, 224, 148, 0.08);
+  border: 1px dashed rgba(255, 224, 148, 0.28);
+  color: var(--gold-100);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  text-align: center;
+}
+
+/* 2027 Mini Resolution Picker */
+.resolution-panel {
+  padding: 20px 18px;
+}
+
+.resolution-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.res-chip {
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--text-soft);
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.res-chip:active {
+  transform: scale(0.96);
+}
+
+.res-chip.is-selected {
+  background: linear-gradient(135deg, rgba(255, 226, 138, 0.24), rgba(244, 63, 94, 0.2));
+  border-color: var(--gold-400);
+  color: var(--gold-100);
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.18);
+}
+
 /* Share & Download Panel */
 .share-panel {
   padding: 22px 18px;
@@ -1395,12 +1558,55 @@ body.modal-open {
   overflow: hidden;
   border: 1px solid rgba(255, 224, 148, 0.3);
   background: #060a1a;
+  display: flex;
+  justify-content: center;
 }
 
 .modal-img-wrap img {
   display: block;
   width: 100%;
+  max-height: 56dvh;
+  object-fit: contain;
   height: auto;
+}
+
+.ratio-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border);
+  background: rgba(6, 10, 26, 0.65);
+}
+
+.ratio-tab {
+  min-height: 36px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.ratio-tab.is-active {
+  background: rgba(255, 224, 148, 0.22);
+  color: var(--gold-100);
+}
+
+.modal-actions {
+  display: grid;
+  grid-template-columns: 1.5fr 0.85fr;
+  gap: 8px;
+}
+
+.modal-share-btn {
+  min-height: 52px;
+  border-radius: var(--radius-md);
 }
 
 /* Toast Notification */
@@ -1463,6 +1669,9 @@ body.modal-open {
   .year-display,
   .badge-dot,
   .cd-sep,
+  .live-dot,
+  .skyline-lights rect,
+  .icon-btn.is-playing,
   .is-shimmer-border::before,
   .countdown-pill.is-urgent {
     animation: none !important;
